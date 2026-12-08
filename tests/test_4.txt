@@ -1,0 +1,50 @@
+#Ahsen - scanner kodu
+// 15 katli ofis binasi sabah mesai senaryosu
+BUILDING 15 FLOORS;
+ELEVATOR CAPACITY 8 MAX_WEIGHT 640;
+
+// 1. kattan ilk yolcu grubunun alinmasi
+OPEN DOOR;
+BOARD 4 WEIGHT 310;
+CLOSE DOOR;
+
+// Ara kat ve ust kat cagrilari
+CALL FLOOR 6;
+CALL FLOOR 12;
+
+// Yolcu sayisi kontrolu (PASSENGERS ve > operatoru)
+IF PASSENGERS > 0 {
+    GO TO FLOOR 6;
+    OPEN DOOR;
+    EXIT 1 WEIGHT 75;
+    BOARD 2 WEIGHT 165;
+    CLOSE DOOR;
+} ELSE {
+    WAIT 3;
+}
+
+// Bulunulan kat kontrolu (FLOOR ve == operatoru)
+IF FLOOR == 6 {
+    GO TO FLOOR 12;
+    WAIT 1;
+}
+
+// Agirlik siniri ve bosaltma kontrolu (LOAD ve <= operatoru)
+IF LOAD <= 640 {
+    OPEN DOOR;
+    EXIT 5 WEIGHT 400;
+    CLOSE DOOR;
+} ELSE {
+    EMERGENCY STOP;
+}
+
+// Kabin bosaldiktan sonra kontrol ve dongu (PASSENGERS, != ve REPEAT)
+IF PASSENGERS != 0 {
+    EMERGENCY STOP;
+} ELSE {
+    REPEAT 2 {
+        CALL FLOOR 1;
+        GO TO FLOOR 1;
+        WAIT 2;
+    }
+}
