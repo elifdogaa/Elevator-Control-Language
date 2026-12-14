@@ -1,0 +1,13 @@
+BUILDING 10 FLOORS;
+ELEVATOR CAPACITY 6 MAX_WEIGHT 500;
+
+CALL FLOOR 1;
+OPEN DOOR;
+BOARD 2 WEIGHT 160;
+CLOSE DOOR;
+
+GO TO FLOOR 4;
+OPEN DOOR;
+// Only 2 passengers (160 kg) are inside, but 4 passengers (300 kg) attempt to exit
+EXIT 4 WEIGHT 300;
+CLOSE DOOR;
