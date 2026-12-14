@@ -1,10 +1,10 @@
 #Ahsen - scanner kodu
 import re
 from shared.models import Token
-from typing import List, Dict, Any
+from typing import List
 
 # reserved keywords for our elevator DSL
-KEYWORDS: Dict[str, str] = {
+KEYWORDS = {
     "BUILDING": "KW_BUILDING",
     "FLOORS": "KW_FLOORS",
     "ELEVATOR": "KW_ELEVATOR",
@@ -48,15 +48,15 @@ TOKEN_SPECS = [
     ("RBRACE",      r"\}"),
     ("WORD",        r"[A-Za-z_][A-Za-z0-9_]*"),   
     ("MISMATCH",    r"."),                          # fallback for any illegal/unknown char
+]
 MASTER_REGEX = re.compile("|".join(f"(?P<{name}>{pattern})" for name, pattern in TOKEN_SPECS))
 
 class LexicalError(Exception):
-    """Sözcüksel analiz sırasında karşılaşılan hataları temsil eder."""
     pass
 
-def tokenize(source_code: str) -> List[Dict[str, Any]]:
+def tokenize(source_code: str) -> List[Token]:
     """Scans raw source text and returns a list of tokens with line/column info."""
-    tokens: List[Dict[str, Any]] = []
+    tokens: List[Token] = []
     line = 1
     line_start = 0
 
@@ -69,53 +69,38 @@ def tokenize(source_code: str) -> List[Dict[str, Any]]:
             line += 1
             line_start = match.end()
         elif kind in ("SKIP", "COMMENT"):
-        # ignore whitespace and single-line comments
+            # ignore whitespace and single-line comments
             continue
         elif kind == "INVALID_NUM":
             raise LexicalError(
-                f"Lexical Error (Satır {line}, Sütun {column}): Geçersiz sayı formatı '{lexeme}'"
+                f"Lexical error at line {line}, col {column}: invalid number format '{lexeme}'"
             )
         elif kind == "WORD":
-          # no user-defined variables in this DSL, so any unknown word is an error
+            # no user-defined variables in this DSL, so any unknown word is an error
             if lexeme in KEYWORDS:
-                tokens.append({
-                    "type": KEYWORDS[lexeme],
-                    "lexeme": lexeme,
-                    "line": line,
-                    "column": column
-                })
+                tokens.append(Token(KEYWORDS[lexeme], lexeme, line, column))
             else:
                 raise LexicalError(
-                    f"Lexical Error (Satır {line}, Sütun {column}): Tanımsız komut veya kelime '{lexeme}'"
+                    f"Lexical error at line {line}, col {column}: unknown keyword '{lexeme}'"
                 )
         elif kind == "MISMATCH":
             raise LexicalError(
-                f"Lexical Error (Satır {line}, Sütun {column}): Geçersiz karakter '{lexeme}'"
+                f"Lexical error at line {line}, col {column}: unexpected character '{lexeme}'"
             )
         else:
             value = int(lexeme) if kind == "INT_LIT" else lexeme
-            tokens.append({
-                "type": kind,
-                "lexeme": value,
-                "line": line,
-                "column": column
-            })
+            tokens.append(Token(kind, value, line, column))
 
-# tack on EOF so the parser knows when the stream ends    
-  eof_col = len(source_code) - line_start + 1
-    tokens.append({
-        "type": "EOF",
-        "lexeme": "EOF",
-        "line": line,
-        "column": eof_col
-    })
+    # tack on EOF so the parser knows when the stream ends
+    eof_col = len(source_code) - line_start + 1
+    tokens.append(Token("EOF", "EOF", line, eof_col))
 
     return tokens
 
 # quick local sanity check
 if __name__ == "__main__":
     sample_code = """
-    // Ornek test programi
+    // sample test run
     BUILDING 8 FLOORS;
     ELEVATOR CAPACITY 6 MAX_WEIGHT 500;
     IF LOAD <= 500 {
