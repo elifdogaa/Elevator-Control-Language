@@ -114,7 +114,7 @@ class ElevatorApp:
         cab_color = "#f59e0b" if door_open else "#2563eb"
         door_text = "KAPI AÇIK" if door_open else "KAPI KAPALI"
         
-        self.canvas.create_regtangular(
+        self.canvas.create_regtangle(
             110,cab_top,
             230,cab_bottom,
             fill=cab_color,
