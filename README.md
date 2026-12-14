@@ -14,7 +14,7 @@ A Domain-Specific Language (DSL) compiler and interactive building simulator bui
    python -m execution_ui.app_ui
 
 (Note: Running with the -m flag ensures Python resolves package imports across scanner, parser, execution_ui, and shared correctly.)
-3. Click the file selection button in the top bar and load any .txt source program from the tests/ directory (test_1.txt – test_10.txt).
+3. Click the file selection button in the top bar and load any .txt source program from the tests/ directory (test_1.txt – test_12.txt).
 
 Running CLI Pipeline Tests (Optional)
 To verify the Scanner -> Parser integration across all test files in tests/:
