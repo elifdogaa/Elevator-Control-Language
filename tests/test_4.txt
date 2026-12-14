@@ -1,4 +1,3 @@
-#Ahsen - scanner kodu
 // 15 katli ofis binasi sabah mesai senaryosu
 BUILDING 15 FLOORS;
 ELEVATOR CAPACITY 8 MAX_WEIGHT 640;
