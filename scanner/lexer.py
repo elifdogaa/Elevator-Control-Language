@@ -1,5 +1,6 @@
 #Ahsen - scanner kodu
 import re
+from shared.models import Token
 from typing import List, Dict, Any
 
 # reserved keywords for our elevator DSL
