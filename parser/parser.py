@@ -75,16 +75,16 @@ class ElevatorParser:
             raise ParseError("Program sonundan sonra beklenmeyen token bulundu.", self.current)
         return root
 
-    # <Program> ::= <BuildingDecl> <ElevatorDecl> <StmtList>
     def parse_program(self) -> ParseTreeNode:
+        """BNF: <Program> ::= <BuildingDecl> <ElevatorDecl> <StmtList>"""
         node = ParseTreeNode("Program", line=self.current.line)
         node.add_child(self.parse_building_decl())
         node.add_child(self.parse_elevator_decl())
         node.add_child(self.parse_stmt_list(stop_tokens={"EOF"}))
         return node
 
-    # <BuildingDecl> ::= BUILDING <INT_LIT> FLOORS ;
     def parse_building_decl(self) -> ParseTreeNode:
+        """BNF: <BuildingDecl> ::= KW_BUILDING INT_LIT KW_FLOORS SEMI"""
         node = ParseTreeNode("BuildingDecl", line=self.current.line)
         node.add_child(self.match("KW_BUILDING", "BUILDING"))
         node.add_child(self.match("INT_LIT", "kat sayısı (INT_LIT)"))
@@ -92,8 +92,8 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <ElevatorDecl> ::= ELEVATOR CAPACITY <INT_LIT> MAX_WEIGHT <INT_LIT> ;
     def parse_elevator_decl(self) -> ParseTreeNode:
+        """BNF: <ElevatorDecl> ::= KW_ELEVATOR KW_CAPACITY INT_LIT KW_MAX_WEIGHT INT_LIT SEMI"""
         node = ParseTreeNode("ElevatorDecl", line=self.current.line)
         node.add_child(self.match("KW_ELEVATOR", "ELEVATOR"))
         node.add_child(self.match("KW_CAPACITY", "CAPACITY"))
@@ -103,8 +103,8 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <StmtList> ::= <Stmt> <StmtList> | ε
     def parse_stmt_list(self, stop_tokens: set) -> ParseTreeNode:
+        """BNF: <StmtList> ::= <Stmt> <StmtList> | ε"""
         node = ParseTreeNode("StmtList", line=self.current.line)
         while self.current.type in STMT_STARTERS:
             node.add_child(self.parse_stmt())
@@ -113,6 +113,7 @@ class ElevatorParser:
         return node
 
     def parse_stmt(self) -> ParseTreeNode:
+        """BNF: <Stmt> ::= <CallStmt> | <MoveStmt> | <DoorStmt> | <BoardStmt> | <ExitStmt> | <WaitStmt> | <EmergencyStmt> | <IfStmt> | <RepeatStmt>"""
         node = ParseTreeNode("Stmt", line=self.current.line)
         t = self.current.type
         if t == "KW_CALL":
@@ -137,8 +138,8 @@ class ElevatorParser:
             raise ParseError("Geçerli bir komut bekleniyordu.", self.current)
         return node
 
-    # <CallStmt> ::= CALL FLOOR <INT_LIT> ;
     def parse_call_stmt(self) -> ParseTreeNode:
+        """BNF: <CallStmt> ::= KW_CALL KW_FLOOR INT_LIT SEMI"""
         node = ParseTreeNode("CallStmt", line=self.current.line)
         node.add_child(self.match("KW_CALL", "CALL"))
         node.add_child(self.match("KW_FLOOR", "FLOOR"))
@@ -146,8 +147,8 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <MoveStmt> ::= GO TO FLOOR <INT_LIT> ;
     def parse_move_stmt(self) -> ParseTreeNode:
+        """BNF: <MoveStmt> ::= KW_GO KW_TO KW_FLOOR INT_LIT SEMI"""
         node = ParseTreeNode("MoveStmt", line=self.current.line)
         node.add_child(self.match("KW_GO", "GO"))
         node.add_child(self.match("KW_TO", "TO"))
@@ -156,8 +157,8 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <DoorStmt> ::= (OPEN | CLOSE) DOOR ;
     def parse_door_stmt(self) -> ParseTreeNode:
+        """BNF: <DoorStmt> ::= KW_OPEN KW_DOOR SEMI | KW_CLOSE KW_DOOR SEMI"""
         node = ParseTreeNode("DoorStmt", line=self.current.line)
         if self.current.type == "KW_OPEN":
             node.add_child(self.match("KW_OPEN", "OPEN"))
@@ -167,8 +168,8 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <BoardStmt> ::= BOARD <INT_LIT> WEIGHT <INT_LIT> ;
     def parse_board_stmt(self) -> ParseTreeNode:
+        """BNF: <BoardStmt> ::= KW_BOARD INT_LIT KW_WEIGHT INT_LIT SEMI"""
         node = ParseTreeNode("BoardStmt", line=self.current.line)
         node.add_child(self.match("KW_BOARD", "BOARD"))
         node.add_child(self.match("INT_LIT", "binen yolcu sayısı (INT_LIT)"))
@@ -177,8 +178,8 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <ExitStmt> ::= EXIT <INT_LIT> WEIGHT <INT_LIT> ;
     def parse_exit_stmt(self) -> ParseTreeNode:
+        """BNF: <ExitStmt> ::= KW_EXIT INT_LIT KW_WEIGHT INT_LIT SEMI"""
         node = ParseTreeNode("ExitStmt", line=self.current.line)
         node.add_child(self.match("KW_EXIT", "EXIT"))
         node.add_child(self.match("INT_LIT", "inen yolcu sayısı (INT_LIT)"))
@@ -187,24 +188,24 @@ class ElevatorParser:
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <WaitStmt> ::= WAIT <INT_LIT> ;
     def parse_wait_stmt(self) -> ParseTreeNode:
+        """BNF: <WaitStmt> ::= KW_WAIT INT_LIT SEMI"""
         node = ParseTreeNode("WaitStmt", line=self.current.line)
         node.add_child(self.match("KW_WAIT", "WAIT"))
         node.add_child(self.match("INT_LIT", "bekleme süresi (INT_LIT)"))
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <EmergencyStmt> ::= EMERGENCY STOP ;
     def parse_emergency_stmt(self) -> ParseTreeNode:
+        """BNF: <EmergencyStmt> ::= KW_EMERGENCY KW_STOP SEMI"""
         node = ParseTreeNode("EmergencyStmt", line=self.current.line)
         node.add_child(self.match("KW_EMERGENCY", "EMERGENCY"))
         node.add_child(self.match("KW_STOP", "STOP"))
         node.add_child(self.match("SEMI", ";"))
         return node
 
-    # <IfStmt> ::= IF <Condition> { <StmtList> } (ELSE { <StmtList> })?
     def parse_if_stmt(self) -> ParseTreeNode:
+        """BNF: <IfStmt> ::= KW_IF <Condition> LBRACE <StmtList> RBRACE [KW_ELSE LBRACE <StmtList> RBRACE]"""
         node = ParseTreeNode("IfStmt", line=self.current.line)
         node.add_child(self.match("KW_IF", "IF"))
         node.add_child(self.parse_condition())
@@ -218,8 +219,8 @@ class ElevatorParser:
             node.add_child(self.match("RBRACE", "}"))
         return node
 
-    # <RepeatStmt> ::= REPEAT <INT_LIT> { <StmtList> }
     def parse_repeat_stmt(self) -> ParseTreeNode:
+        """BNF: <RepeatStmt> ::= KW_REPEAT INT_LIT LBRACE <StmtList> RBRACE"""
         node = ParseTreeNode("RepeatStmt", line=self.current.line)
         node.add_child(self.match("KW_REPEAT", "REPEAT"))
         node.add_child(self.match("INT_LIT", "tekrar sayısı (INT_LIT)"))
@@ -228,8 +229,8 @@ class ElevatorParser:
         node.add_child(self.match("RBRACE", "}"))
         return node
 
-    # <Condition> ::= (LOAD | PASSENGERS | FLOOR) <CompOp> <INT_LIT>
     def parse_condition(self) -> ParseTreeNode:
+        """BNF: <Condition> ::= <CondVar> <CompOp> INT_LIT"""
         node = ParseTreeNode("Condition", line=self.current.line)
         var_tok = self.current
         if var_tok.type not in COND_VARS:
