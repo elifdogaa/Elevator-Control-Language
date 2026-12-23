@@ -13,7 +13,7 @@ CALL FLOOR 12;
 
 // Yolcu sayisi kontrolu (PASSENGERS ve > operatoru)
 IF PASSENGERS > 0 {
-    GO TO FLOOR 6;
+    CALL FLOOR 6;
     OPEN DOOR;
     EXIT 1 WEIGHT 75;
     BOARD 2 WEIGHT 165;
